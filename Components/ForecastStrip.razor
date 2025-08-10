@@ -1,0 +1,34 @@
+@using CityWeatherDashboard.Helpers
+
+@if (Items is not null && Items.Any())
+{
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3">
+    @foreach (var d in Items)
+    {
+      <div class="col">
+        <div class="card h-100 text-center border-0 shadow-sm hover-lift rounded-4 @WeatherUi.CardClass(d.Condition)">
+          <div class="card-body">
+            <div class="fw-semibold small mb-1">@d.Date.ToString("ddd dd")</div>
+            <img class="weather-icon-md mb-1" alt="@d.Condition" src="@IconUrl(d.Icon)" />
+            <div class="h5 mb-0">@Math.Round(d.Temp)°C</div>
+            <div class="small">@d.Condition</div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@code {
+    [Parameter] public List<DailyForecast>? Items { get; set; }
+    string IconUrl(string icon) => $"https://openweathermap.org/img/wn/{icon}.png";
+
+    string CardColor(string condition) => condition.ToLower() switch
+    {
+        var c when c.Contains("rain")    => "bg-primary",
+        var c when c.Contains("cloud")   => "bg-secondary",
+        var c when c.Contains("clear")   => "bg-warning",
+        var c when c.Contains("snow")    => "bg-info text-dark",
+        _                                => "bg-dark"
+    };
+}

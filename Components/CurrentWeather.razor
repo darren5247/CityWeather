@@ -1,0 +1,33 @@
+@using CityWeatherDashboard.Helpers
+
+@if (Data is null)
+{
+  <div class="text-muted text-center my-4">Search a city to see the weather.</div>
+}
+else
+{
+  <div class="card border-0 shadow-lg mb-4 rounded-4 hover-lift @WeatherUi.CardClass(Data.weather[0]?.main)">
+    <div class="card-body p-4 p-md-5">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h2 class="h4 mb-1">@Data.name</h2>
+          <div class="opacity-75">@Data.weather[0].description</div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <span class="badge bg-body-secondary text-body"><i class="bi bi-droplet"></i> @Data.main.humidity% Humidity</span>
+            <span class="badge bg-body-secondary text-body"><i class="bi bi-wind"></i> @Data.wind.speed m/s Wind</span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <img class="weather-icon-xl" alt="@Data.weather[0].description" src="@IconUrl(Data.weather[0].icon)" />
+          <div class="display-5 mb-0 fw-semibold">@Math.Round(Data.main.temp)°C</div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@code {
+    [Parameter] public CurrentWeatherDto? Data { get; set; }
+
+    string IconUrl(string icon) => $"https://openweathermap.org/img/wn/{icon}@2x.png";
+}

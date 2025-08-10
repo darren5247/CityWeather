@@ -1,0 +1,60 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject WeatherService Weather
+
+<div class="weather-hero py-5 mb-4">
+  <div class="container">
+    <div class="glass p-4 p-md-5 rounded-4 shadow-lg">
+      <h1 class="display-6 mb-3 text-white">City Weather Dashboard</h1>
+      <SearchBox OnSearch="LoadCity" Disabled="@IsLoading" />
+      @if (!string.IsNullOrWhiteSpace(Error))
+      {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">@Error</div>
+      }
+      @if (IsLoading)
+      {
+        <div class="d-flex align-items-center gap-2 text-white-50 mt-3">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+          <span>Loading weather…</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <CurrentWeather Data="@Current" />
+  <ForecastStrip Items="@Forecast" />
+</div>
+
+@code {
+    bool IsLoading;
+    string? Error;
+    CurrentWeatherDto? Current;
+    List<DailyForecast>? Forecast;
+
+    async Task LoadCity(string city)
+    {
+        Error = null;
+        Current = null;
+        Forecast = null;
+        IsLoading = true;
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        try
+        {
+            Current = await Weather.GetCurrentAsync(city, cts.Token);
+            Forecast = await Weather.GetFiveDayAsync(city, cts.Token);
+        }
+        catch (Exception ex)
+        {
+            // Graceful errors for invalid cities / API failures
+            Error = "Couldn’t find that city or fetch weather. Try another name.";
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+}
